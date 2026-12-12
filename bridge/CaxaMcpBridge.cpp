@@ -136,7 +136,16 @@ static void log_msg(const std::string& msg) {
     file.resize(file.find_last_of(L"\\/") + 1);
     file += L"bridge.log";
     std::ofstream ofs(file.c_str(), std::ios::app | std::ios::binary);
-    if (!ofs) return;
+    if (!ofs) {
+        // Installed builds normally live in a read-only Program Files directory.
+        DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", path, MAX_PATH);
+        if (!n || n >= MAX_PATH) return;
+        std::wstring dir = std::wstring(path) + L"\\CAXAMCP";
+        if (!CreateDirectoryW(dir.c_str(), nullptr) && GetLastError() != ERROR_ALREADY_EXISTS) return;
+        ofs.clear();
+        ofs.open((dir + L"\\bridge.log").c_str(), std::ios::app | std::ios::binary);
+        if (!ofs) return;
+    }
     SYSTEMTIME st;
     GetLocalTime(&st);
     char ts[64];

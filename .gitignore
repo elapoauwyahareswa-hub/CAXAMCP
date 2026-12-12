@@ -38,3 +38,7 @@ data/
 *.zip
 *.json
 !mcp_config_example.json
+
+# Release artifacts
+*.exe
+*.spec

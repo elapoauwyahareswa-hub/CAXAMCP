@@ -4,25 +4,49 @@
 
 **公开版** · [Python 服务 v2.8.6](mcp_server/server.py) · [C++ 桥接插件 v2.8.5](bridge/CaxaMcpBridge.cpp) · **42 个工具**
 
-[安装部署](#install) · [WorkBuddy 配置](#workbuddy) · [第一次使用](#first-use) · [42 个工具详解](#tools) · [常见问题](#troubleshooting) · [升级与卸载](#maintenance)
+[下载安装包](#download) · [源码编译](#install) · [WorkBuddy 配置](#workbuddy) · [第一次使用](#first-use) · [42 个工具详解](#tools) · [常见问题](#troubleshooting) · [升级与卸载](#maintenance)
+
+<a id="download"></a>
+## 直接安装 · Windows x64
+
+**[下载安装包 CAXAMCP-2.8.6-Windows-x64-Setup.exe](https://github.com/elapoauwyahareswa-hub/CAXAMCP/releases/download/v2.8.6/CAXAMCP-2.8.6-Windows-x64-Setup.exe)** · [校验值](https://github.com/elapoauwyahareswa-hub/CAXAMCP/releases/download/v2.8.6/SHA256SUMS.txt) · [所有版本](https://github.com/elapoauwyahareswa-hub/CAXAMCP/releases)
+
+安装包已内置 Python 运行环境、服务、原生桥接 DLL 和 WorkBuddy 配置助手。**无需自行编译，也无需单独安装 Python、Git、Visual Studio 或开发 SDK。** 需要已安装、能正常启动的 CAXA CAPP 2026 x64 和安装权限。可选的知识库查询仍需要本地数据库及匹配的 ACE OLE DB Provider。
+
+1. 下载 Release 的 `Setup.exe`。GitHub 自动生成的 `Source code` 压缩包用于开发。此安装包未做代码签名，建议先用下方命令校验。
+2. 保存文档，退出 CAXA 和 WorkBuddy。双击安装包，核对自动识别的 CAXA 安装根目录，点击**安装**。默认部署到 `C:\Program Files\CAXAMCP`。若此前使用源码版，请先按旧版说明卸载用户级插件，避免它优先加载。
+3. 完成页保留**为当前用户添加 WorkBuddy 连接器**。助手向 `%USERPROFILE%\.workbuddy\mcp.json` 合并配置。若同名配置不同或 JSON 格式异常，助手会保留原文件并提示处理。
+4. 启动 CAXA，打开一份空白 CXP。通过 **开始菜单 → CAXAMCP → 检查连接** 确认工具数为 42、桥接版本为 2.8.5。重新启动 WorkBuddy，查看自定义连接器，然后按[第一次使用](#first-use)发起只读测试。
+5. 如未选择自动接入，在自己的 Windows 账户下使用开始菜单中的 **连接 WorkBuddy**。也可手动合并安装目录里的 `workbuddy.example.json`。本地 stdio 命令是 `CAXAMCP.exe` 的绝对路径，参数为空。不要再添加 `server.py` 参数。
+
+在下载目录用 PowerShell 检查文件。将输出与上方 `SHA256SUMS.txt` 中的值逐位比对。
+
+```powershell
+Get-FileHash .\CAXAMCP-2.8.6-Windows-x64-Setup.exe -Algorithm SHA256
+```
+
+**升级与卸载** · 升级前退出两个应用，再运行新版安装包。卸载前可在开始菜单中点击 **移除 WorkBuddy 连接**，再通过 Windows 的“已安装的应用”卸载。安装器仅自动清理本账户中由助手添加且内容仍匹配的配置项。其他账户请分别移除。插件日志位于 DLL 同目录或 `%LOCALAPPDATA%\CAXAMCP\bridge.log`。
 
 ## 从哪里开始
 
 | 想做什么 | 最短路径 |
 | --- | --- |
-| 首次接入 | 下载源码 → 编译插件 → 注册插件 → 运行联机自检 → 配置 WorkBuddy |
+| 安装包用户 | [下载](#download) → 安装并连接 → 检查连接 → 新建 WorkBuddy 任务 |
+| 源码用户 | 下载源码 → 编译插件 → 注册插件 → 运行联机自检 → 配置 WorkBuddy |
 | 只查看文档 | 查连接状态 → 核对完整路径 → 读卡片树 → 读指定卡片 |
 | 修改一段文字 | 复制到新文件 → 查表结构 → 写目标单元格 → 回读并检查版面 |
 | 比较两个版本 | 打开两份文件 → 按路径确认索引 → 比较差异 → 按需导出报告 |
 | 只验证安装环境 | [离线测试](#verify)可先运行，连接 CAXA 后再做联机自检 |
 
-WorkBuddy 通过 `stdio` 启动 Python 子进程。Python 服务通过 Windows 本机命名管道调用 CAXA 进程中的插件。**不需要配置 HTTP 地址、监听端口或给本服务填写 API 密钥**。在客户端看到工具列表只能说明 Python 服务已经启动。要确认插件也已连通，请查看 `caxa_status` 的返回值。
+WorkBuddy 通过 `stdio` 启动本地服务。服务通过 Windows 本机命名管道调用 CAXA 进程中的插件。**不需要配置 HTTP 地址、监听端口或给本服务填写 API 密钥**。在客户端看到工具列表只能说明 Python 服务已经启动。要确认插件也已连通，请查看 `caxa_status` 的返回值。
 
 > [!WARNING]
 > **第一次写入请使用可丢弃的副本。** `caxa_clone_and_open` 默认允许覆盖目标，请指定 `overwrite=false`。`capp_batch_fill_process_table` 默认清理旧内容。支持 `dry_run` 的工具默认直接执行，预览必须显式传 `dry_run=true`。导出时也请使用新文件名。
 
 <a id="install"></a>
-## 1. 安装部署
+## 1. 从源码安装部署（可选）
+
+使用安装包的用户可直接跳到[第一次使用](#first-use)。开发者构建发行包的方法见[打包说明](release/README.md)。
 
 ### 1.1 准备环境
 
@@ -112,7 +136,9 @@ python .\verify_mcp.py
 如需使用知识库，先在上面同一个 Python 环境执行 `python -m pip install pywin32`，并确认系统可使用 `Microsoft.ACE.OLEDB.12.0`。数据库默认从 CAXA 安装目录下的 `Database\DataBase-CN.mdb` 读取，支持通过 `CAXA_MDB_PATH` 改用其他本地路径。
 
 <a id="workbuddy"></a>
-## 2. 在 WorkBuddy 中配置
+## 2. 在 WorkBuddy 中配置源码版
+
+以下命令和 JSON 适用于从源码运行。安装包用户请使用[安装向导或生成的配置](#download)。
 
 ### 2.1 添加本地连接器
 
@@ -338,7 +364,7 @@ $cfg | ConvertTo-Json -Depth 8
 | 批量操作返回部分失败 | 先回读文档，不要直接重复整批操作。记录已经完成的项，必要时从未修改的副本重新开始。 |
 
 <a id="maintenance"></a>
-## 6. 升级与卸载
+## 6. 源码版升级与卸载
 
 | 变更 | 操作 |
 | --- | --- |

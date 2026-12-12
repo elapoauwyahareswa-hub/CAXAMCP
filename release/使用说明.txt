@@ -1,0 +1,15 @@
+﻿CAXAMCP 2.8.6   |   Windows x64
+适用于本机已安装 CAXA CAPP 2026 x64 的用户。该工具为独立第三方项目。
+
+1. 保存工作并关闭 CAXA 和 WorkBuddy。双击安装程序，核对自动识别的 CAXA 安装位置，点击安装。安装文件默认写入 Program Files 下的 CAXAMCP 文件夹。
+2. 在完成页保留“为当前用户添加 WorkBuddy 连接器”。程序仅添加 caxa-capp-2026 项，保留其他连接器。已有不同的同名配置或无法识别已有文件时，不会覆盖。
+3. 启动 CAXA，打开一份空白 CXP 文档。开始菜单 → CAXAMCP → 检查连接。正常时显示 42 个工具、桥接版本 2.8.5。此检查不会自动启动 CAXA。
+4. 重启 WorkBuddy，在连接器管理中启用该自定义连接器，新建任务。可先输入“只调用 caxa_status，设置 auto_launch=false，报告连接状态，不打开或改动文档。”
+5. 若未自动接入，在本人的 Windows 账户下从开始菜单点击“连接 WorkBuddy”。也可在 WorkBuddy 自定义连接器中合并安装目录下 workbuddy.example.json 的内容。选择本地 stdio，命令为安装目录中的 CAXAMCP.exe，参数为空。不要把已有 mcp.json 整份覆盖。
+6. 如使用其他 MCP 客户端，配置同一个可执行文件。直接双击服务程序会等待标准输入，请通过客户端使用。
+7. 如选择安装在受保护的目录，插件日志通常位于 %LOCALAPPDATA%\CAXAMCP\bridge.log，也可检查安装目录下的 bridge\bridge.log。如旧源码版注册仍在生效，请先按旧版文档卸载，再重新安装本版。
+8. 可选知识库需要本机提供匹配的 Microsoft ACE OLE DB Provider 及 MDB。程序包含 Python 运行环境，无需另装 Python。
+9. 卸载前关闭 CAXA 和 WorkBuddy，在原账户下使用“移除 WorkBuddy 连接”，然后从 Windows 已安装的应用中卸载。程序只清理未改动的匹配配置项。其他账户需各自移除连接器。
+
+建议先在副本上操作。工具读取的内容可能由客户端发送给所选模型。请按授权选择文档和返回范围。
+项目说明 https://github.com/elapoauwyahareswa-hub/CAXAMCP
