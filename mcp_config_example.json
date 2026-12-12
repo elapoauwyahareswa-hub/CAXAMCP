@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "caxa-capp-2026": {
+      "command": "python",
+      "args": [
+        "C:\\CAXAMCP\\mcp_server\\server.py"
+      ],
+      "env": {
+        "PYTHONIOENCODING": "utf-8",
+        "CAXA_AUTO_LAUNCH": "1",
+        "CAXA_START_MINIMIZED": "0",
+        "CAXA_LAUNCH_TIMEOUT": "45"
+      }
+    }
+  }
+}

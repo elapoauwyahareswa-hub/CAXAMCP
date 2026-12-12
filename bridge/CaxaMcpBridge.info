@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Informations ver="1.0">
+  <Identify>CAXA_MCP_BRIDGE</Identify>
+  <CLSID>{A7B8C9D0-1234-4F56-9A7B-8C9D0E1F2026}</CLSID>
+  <TemplateIDs>
+    <TemplateID>ID_CAPP_TMPL</TemplateID>
+    <TemplateID>ID_DFT_TMPL</TemplateID>
+  </TemplateIDs>
+  <Language></Language>
+  <ProcessorArchitecture>x64</ProcessorArchitecture>
+  <PlatformVer>26.0.0.0</PlatformVer>
+  <ModuleVer>1.0.0.0</ModuleVer>
+  <AutoLoad>True</AutoLoad>
+  <DisplayInfo>
+    <Default title="CAXA MCP Bridge" description="AI MCP Bridge for CAXA CAPP 2026" version="1.0" company="Local"></Default>
+    <zh-CN title="CAXA MCP 桥接插件" description="供外部 AI 通过 MCP 协议读写 CAXA CAPP 工艺文件与图纸" version="1.0" company="Local"></zh-CN>
+  </DisplayInfo>
+</Informations>

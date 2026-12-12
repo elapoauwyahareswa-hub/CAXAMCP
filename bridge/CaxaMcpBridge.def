@@ -1,0 +1,4 @@
+LIBRARY "CaxaMcpBridge"
+EXPORTS
+    DllGetClassObject PRIVATE
+    DllCanUnloadNow   PRIVATE
